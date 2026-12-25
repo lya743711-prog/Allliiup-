@@ -63,7 +63,7 @@
             if (/^on[a-z]+$/.test(name) && SINGLE.test(a.value)) {
               const fn = evalSingle(a.value, scope);
               if (typeof fn === 'function') el.handlers[name] = fn;
-            } else if (name === 'value' && tag === 'input') {
+            } else if (name === 'value' && (tag === 'input' || tag === 'textarea')) {
               el.props.value = interp(a.value, scope);
             } else {
               { const av = a.value.indexOf('{{') > -1 ? interp(a.value, scope) : a.value; el.attrs[name] = TR_ATTR[name] ? T(av) : av; }
@@ -124,6 +124,7 @@
         const vals = app.renderVals();
         const kids = build(tpl, vals, [], '');
         sync(root, kids);
+        if (app.afterRender) { try { app.afterRender(); } catch (e) {} }
       }
     };
     app._app.render();
